@@ -1,0 +1,124 @@
+---
+// /wiki/〇〇 の全ページ: 記事・別名からの転送・特別ページ
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Toc from "../../components/Toc.astro";
+import AllPages from "../../components/special/AllPages.astro";
+import RecentChanges from "../../components/special/RecentChanges.astro";
+import RandomPage from "../../components/special/RandomPage.astro";
+import Search from "../../components/special/Search.astro";
+import { site, special } from "../../site.config";
+import { lastModifiedOf, loadIndex, loadLastModified, titleToPath, titleToSlug } from "../../lib/wiki";
+
+type Props =
+  | { kind: "article"; entry: CollectionEntry<"wiki">; title: string }
+  | { kind: "redirect"; from: string; to: string }
+  | { kind: "special"; title: string; name: keyof typeof special };
+
+export async function getStaticPaths() {
+  const entries = await getCollection("wiki");
+  const index = loadIndex();
+  const paths = [];
+  for (const entry of entries) {
+    const page = index.pages.find((p) => p.file === entry.id);
+    if (!page) throw new Error(`索引に無い記事: ${entry.id}`);
+    paths.push({ params: { slug: titleToSlug(page.title) }, props: { kind: "article", entry, title: page.title } });
+    for (const alias of page.aliases) {
+      paths.push({ params: { slug: titleToSlug(alias) }, props: { kind: "redirect", from: alias, to: page.title } });
+    }
+  }
+  for (const [name, title] of Object.entries(special)) {
+    paths.push({ params: { slug: titleToSlug(title) }, props: { kind: "special", title, name } });
+  }
+  return paths;
+}
+
+const props = Astro.props as Props;
+const index = loadIndex();
+
+let article;
+if (props.kind === "article") {
+  const page = index.byTitle.get(props.title)!;
+  const { Content, headings } = await render(props.entry);
+  const showToc = page.toc ?? headings.filter((h) => h.depth >= 2 && h.depth <= 4).length >= 4;
+  const modified = lastModifiedOf(loadLastModified(), page);
+  const backlinks = index.backlinks.get(page.title) ?? [];
+  const repoFile = `content/wiki/${page.file}`;
+  article = {
+    Content,
+    headings: showToc ? headings : [],
+    modified,
+    backlinks,
+    editUrl: site.repoUrl ? `${site.repoUrl}/edit/${site.branch}/${encodeURI(repoFile)}` : undefined,
+    historyUrl: site.repoUrl ? `${site.repoUrl}/commits/${site.branch}/${encodeURI(repoFile)}` : undefined,
+  };
+}
+const dateFmt = new Intl.DateTimeFormat("ja-JP", { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Tokyo" });
+---
+
+{
+  props.kind === "redirect" && (
+    <Base title={props.from} noindex>
+      <Fragment slot="head">
+        <meta http-equiv="refresh" content={`0; url=${titleToPath(props.to)}`} />
+        <link rel="canonical" href={titleToPath(props.to)} />
+        <script is:inline define:vars={{ to: titleToPath(props.to) }}>location.replace(to + location.hash);</script>
+      </Fragment>
+      <h1 class="page-title">{props.from}</h1>
+      <p>
+        このページは <a href={titleToPath(props.to)}>{props.to}</a> に転送されます。
+      </p>
+    </Base>
+  )
+}
+
+{
+  props.kind === "special" && (
+    <Base title={props.title} noindex>
+      <h1 class="page-title">{props.title.replace(/^特別:/, "")}</h1>
+      {props.name === "allPages" && <AllPages />}
+      {props.name === "recentChanges" && <RecentChanges />}
+      {props.name === "random" && <RandomPage />}
+      {props.name === "search" && <Search />}
+    </Base>
+  )
+}
+
+{
+  props.kind === "article" && article && (
+    <Base title={props.title}>
+      <article class="article" data-pagefind-body>
+        <h1 class="page-title" data-pagefind-meta="title">{props.title}</h1>
+        <div class:list={["article-layout", { "has-toc": article.headings.length > 0 }]}>
+          {article.headings.length > 0 && <Toc headings={article.headings} />}
+          <div class="article-body">
+            <article.Content />
+          </div>
+        </div>
+      </article>
+
+      <aside class="page-meta" data-pagefind-ignore>
+        {article.backlinks.length > 0 && (
+          <section class="backlinks">
+            <h2>このページへのリンク</h2>
+            <ul>
+              {article.backlinks.map((t) => (
+                <li>
+                  <a href={titleToPath(t)}>{t}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </aside>
+
+      <Fragment slot="footer">
+        <p class="page-info">
+          {article.modified && <span>最終更新: {dateFmt.format(article.modified)}</span>}
+          {article.historyUrl && <a href={article.historyUrl}>履歴</a>}
+          {article.editUrl && <a href={article.editUrl}>編集</a>}
+        </p>
+      </Fragment>
+    </Base>
+  )
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "original-wiki",
+  // 旧 URL の転送・404・動画の Range 応答を行う小さな Worker (それ以外は静的ファイルを直接配信)
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // /wiki/記事名 → dist/wiki/記事名.html
+    "html_handling": "auto-trailing-slash",
+    // 動画は Range リクエスト (206) に応えるため、常に Worker を通す
+    "run_worker_first": ["/videos/*"]
+  },
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,27 @@
+---
+import Base from "../layouts/Base.astro";
+import { special } from "../site.config";
+import { titleToPath } from "../lib/wiki";
+---
+
+<Base title="ページが見つかりません" noindex>
+  <h1 class="page-title" id="missing-title">ページが見つかりません</h1>
+  <p id="missing-message">お探しのページは存在しないか、移動した可能性があります。</p>
+  <ul>
+    <li><a id="missing-search" href={titleToPath(special.search)}>サイト内を検索する</a></li>
+    <li><a href={titleToPath(special.allPages)}>全ページの一覧を見る</a></li>
+  </ul>
+  <p class="hint">
+    記事を作成するには、リポジトリの <code>content/wiki/</code> に Markdown ファイルを追加してください。
+  </p>
+  <script is:inline define:vars={{ searchPath: titleToPath(special.search) }}>
+    const m = location.pathname.match(/^\/wiki\/(.+)$/);
+    if (m) {
+      const title = decodeURIComponent(m[1]).replace(/_/g, " ");
+      document.getElementById("missing-title").textContent = title;
+      document.getElementById("missing-message").textContent = `「${title}」という記事はまだありません。`;
+      document.getElementById("missing-search").href = `${searchPath}?fulltext=1&search=${encodeURIComponent(title)}`;
+      document.getElementById("missing-search").textContent = `「${title}」をサイト内で検索する`;
+    }
+  </script>
+</Base>

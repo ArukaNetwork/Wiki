@@ -1,0 +1,26 @@
+---
+import { loadIndex, titleToPath } from "../../lib/wiki";
+
+const index = loadIndex();
+const entries = [
+  ...[...index.byTitle.keys()].map((t) => ({ title: t, to: undefined as string | undefined })),
+  ...[...index.aliasOf].map(([alias, to]) => ({ title: alias, to })),
+].sort((a, b) => a.title.localeCompare(b.title, "ja"));
+---
+
+<p>全 {index.byTitle.size} ページ{index.aliasOf.size > 0 && `（ほかに転送 ${index.aliasOf.size} 件）`}</p>
+<ul class="columns">
+  {
+    entries.map((e) =>
+      e.to ? (
+        <li class="redirect">
+          <a href={titleToPath(e.title)}>{e.title}</a> → <a href={titleToPath(e.to)}>{e.to}</a>
+        </li>
+      ) : (
+        <li>
+          <a href={titleToPath(e.title)}>{e.title}</a>
+        </li>
+      ),
+    )
+  }
+</ul>

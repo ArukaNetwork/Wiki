@@ -1,0 +1,12 @@
+---
+import { special } from "../../site.config";
+import { loadIndex, titleToPath } from "../../lib/wiki";
+
+const paths = [...loadIndex().byTitle.keys()].map(titleToPath);
+---
+
+<p>ランダムに選んだページへ移動しています…</p>
+<noscript><p>JavaScript が無効なため移動できません。<a href={titleToPath(special.allPages)}>全ページ</a>から選んでください。</p></noscript>
+<script is:inline define:vars={{ paths }}>
+  if (paths.length) location.replace(paths[Math.floor(Math.random() * paths.length)]);
+</script>

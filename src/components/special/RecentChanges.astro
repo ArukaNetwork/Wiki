@@ -1,0 +1,50 @@
+---
+import { site } from "../../site.config";
+import { lastModifiedOf, loadIndex, loadLastModified, titleToPath } from "../../lib/wiki";
+
+const LIMIT = 50;
+const index = loadIndex();
+const modified = loadLastModified();
+const rows = index.pages
+  .map((p) => ({ title: p.title, date: lastModifiedOf(modified, p) }))
+  .filter((r): r is { title: string; date: Date } => r.date !== undefined)
+  .sort((a, b) => b.date.getTime() - a.date.getTime())
+  .slice(0, LIMIT);
+const day = new Intl.DateTimeFormat("ja-JP", { dateStyle: "long", timeZone: "Asia/Tokyo" });
+const time = new Intl.DateTimeFormat("ja-JP", { timeStyle: "short", timeZone: "Asia/Tokyo" });
+const groups = new Map<string, typeof rows>();
+for (const r of rows) {
+  const key = day.format(r.date);
+  groups.set(key, [...(groups.get(key) ?? []), r]);
+}
+---
+
+{
+  rows.length === 0 ? (
+    <p>更新履歴を取得できませんでした（git の履歴が無い環境でビルドされています）。</p>
+  ) : (
+    <>
+      <p>
+        最近更新された {rows.length} ページです。
+        {site.repoUrl && (
+          <>
+            変更内容は <a href={`${site.repoUrl}/commits/${site.branch}`}>コミット履歴</a> で確認できます。
+          </>
+        )}
+      </p>
+      {[...groups].map(([d, items]) => (
+        <section class="recent-day">
+          <h2>{d}</h2>
+          <ul>
+            {items.map((r) => (
+              <li>
+                <time datetime={r.date.toISOString()}>{time.format(r.date)}</time>{" "}
+                <a href={titleToPath(r.title)}>{r.title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  )
+}

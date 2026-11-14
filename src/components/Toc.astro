@@ -1,0 +1,34 @@
+---
+// MediaWiki 風の番号付き目次 (h2〜h4)
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+const items = Astro.props.headings.filter((h) => h.depth >= 2 && h.depth <= 4);
+const counters = [0, 0, 0];
+const base = Math.min(...items.map((h) => h.depth));
+const numbered = items.map((h) => {
+  const level = h.depth - base;
+  counters[level]++;
+  for (let i = level + 1; i < counters.length; i++) counters[i] = 0;
+  return { ...h, level, number: counters.slice(0, level + 1).join(".") };
+});
+---
+
+<nav class="toc" aria-labelledby="toc-title" data-pagefind-ignore>
+  <details open>
+    <summary id="toc-title">目次</summary>
+    <ol>
+      {
+        numbered.map((h) => (
+          <li style={`--level:${h.level}`}>
+            <a href={`#${h.slug}`}>
+              <span class="toc-number">{h.number}</span> {h.text}
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </details>
+</nav>

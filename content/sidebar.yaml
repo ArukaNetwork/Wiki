@@ -1,0 +1,34 @@
+# サイドバーのリンク。page は記事名 (存在しなければ赤リンク)、href は任意の URL。
+- heading: 案内
+  items:
+    - { label: メインページ, page: メインページ }
+    - { label: 最近の更新, page: "特別:最近の更新" }
+    - { label: おまかせ表示, page: "特別:おまかせ表示" }
+    - { label: 全ページ, page: "特別:全ページ" }
+- heading: サーバー情報
+  items:
+    - { label: サーバー概要, page: サーバー概要 }
+    - { label: 利用規約, page: 利用規約 }
+    - { label: お問い合わせ, page: お問い合わせ }
+    - { label: 初心者ガイド, page: 初めての方へ }
+    - { label: 運営について, page: 運営について }
+    - { label: 運営募集について, page: 運営募集について }
+- heading: イベント
+  items:
+    - { label: 開催中のイベント, page: 開催中のイベント }
+- heading: 機能
+  items:
+    - { label: コマンドリスト, page: コマンドリスト }
+    - { label: 機能リスト, page: 機能リスト }
+    - { label: プラグインリスト, page: PluginsList }
+- heading: サーバー
+  items:
+    - { label: ロビーサーバー, page: LobbyServer }
+    - { label: サバイバルサーバー, page: SurvivalServer }
+    - { label: Boooomサーバー, page: BoooomServer }
+- heading: リンク集
+  items:
+    - { label: 公式サイト, href: "https://www.aruka.online" }
+    - { label: 公式Discord, href: "https://discord.gg/aZsbt9uEYn" }
+    - { label: 公式X, href: "https://x.com/arukanetwork/" }
+    - { label: 公式JMS, href: "https://minecraft.jp/servers/play.aruka.online" }

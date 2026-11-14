@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.dev.vars*
+# MediaWiki から取得した移行元データ (編集履歴・利用者ページを含むため公開しない。手元でのみ保管)
+migration/raw/
