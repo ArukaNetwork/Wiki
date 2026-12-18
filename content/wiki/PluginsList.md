@@ -4,16 +4,19 @@ title: PluginsList
 
 **プラグイン一覧**
 
+プレイヤーが利用できる機能と、それを提供するプラグインの一覧です。コマンドは[[コマンドリスト]]、機能の説明は[[機能リスト]]をご覧ください。
+
 | Plugin名 | 概要 |
 | --- | --- |
-| [[Cyclotron]] | 搬入アイテムを自動でクラフトする機能 |
 | [[CustomCrafter]] | 6 * 6 までのレシピを提供する機能 |
-| [[GriefPrevention]] | 地面を保護する機能 |
-| [[GriefPreventionGraphic]] | [[GriefPrevention]]を補佐する機能 |
-| [[HomePoint]] | ホームポイント機能 |
+| [[HooGo]] | 土地を保護する機能 |
+| [[Bolt]] | チェストやドアなどを保護する機能 |
+| [[HomePoint]] | ホームポイント機能（ホームの GUI と Mob を連れた移動） |
 | [[Honor]] | 二つ名機能 |
 | [[LanguageSupport]] | 言語サポート機能 |
-| [[LWCX]] | チェストやドアなどを保護する機能 |
-| [[AFK]] | 放置の判定をする機能 |
-| [[EssentialsX]] | 様々な便利機能 |
+| [[AFK]] | 放置の判定を表示に反映する機能 |
+| [[EssentialsX]] | テレポートなどの様々な便利機能 |
 | [[Oyamatsumi]] | 一括破壊機能 |
+| [[Hepburn]] | ローマ字のチャットに日本語の変換結果を付ける機能 |
+| [[AutoMessage]] | お知らせ（TIPS）を定期的に流す機能 |
+| [[PocketFurnace]] | どこでも開けるかまど |
