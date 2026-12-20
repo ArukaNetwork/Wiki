@@ -20,3 +20,5 @@ title: CommandsList
 | [[Hepburn]] | ローマ字のチャットに日本語の変換結果を付ける機能 |
 | [[AutoMessage]] | お知らせ（TIPS）を定期的に流す機能 |
 | [[PocketFurnace]] | どこでも開けるかまど |
+| [[Guild]] | 仲間とギルドを組む機能 |
+| [[GuildStorage]] | ギルドのメンバーでアイテムを共有する機能 |
